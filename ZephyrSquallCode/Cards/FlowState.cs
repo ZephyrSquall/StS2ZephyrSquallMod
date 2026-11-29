@@ -40,8 +40,5 @@ public class FlowState() : ZephyrSquallCard(3, CardType.Attack, CardRarity.Uncom
         return false;
     }
 
-    protected override void OnUpgrade()
-    {
-        DynamicVars.Damage.UpgradeValueBy(3);
-    }
+    protected override void OnUpgrade() => DynamicVars.Damage.UpgradeValueBy(3);
 }

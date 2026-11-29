@@ -70,6 +70,8 @@
   "ZEPHYRSQUALL-HYPERFIXATION.title": "Hyperfixation",
   "ZEPHYRSQUALL-IMPROVISED_WEAPON.description": "Deal {Damage:diff()} damage.\nPermanently decrease this card's damage by {Decrease:inverseDiff()}.",
   "ZEPHYRSQUALL-IMPROVISED_WEAPON.title": "Improvised Weapon",
+  "ZEPHYRSQUALL-INSPIRED_STRIKE.description": "Deal {Damage:diff()} damage.\n[gold]Well Read[/gold]: Immediately play this card from anywhere if you have not yet played it this turn.\n",
+  "ZEPHYRSQUALL-INSPIRED_STRIKE.title": "Inspired Strike",
   "ZEPHYRSQUALL-JOT.description": "[gold]Record[/gold] {Cards:diff()} {Cards:plural:card|cards}.{IfUpgraded:show:\n[gold]Upgrade[/gold] the new [gold]Book[/gold].|}",
   "ZEPHYRSQUALL-JOT.title": "Jot",
   "ZEPHYRSQUALL-KNOWLEDGE_IS_POWER.description": "Whenever you [gold]Overflow[/gold], deal {KnowledgeIsPowerPower:diff()} damage to a random enemy.",

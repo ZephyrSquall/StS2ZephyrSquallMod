@@ -4,5 +4,5 @@ namespace ZephyrSquall.ZephyrSquallCode.Hooks;
 
 public interface IOnBecomeWellRead
 {
-    Task OnBecomeWellRead(Player player);
+    void OnBecomeWellRead(Player player);
 }

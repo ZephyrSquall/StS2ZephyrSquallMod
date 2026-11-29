@@ -34,9 +34,9 @@ internal class SetUpOnBecomeWellReadHookPatch
     {
         if (____turnState == null) return;
         foreach (var player in ____turnState.State.Players)
-            PileType.Hand.GetPile(player).ContentsChanged += async () =>
+            PileType.Hand.GetPile(player).ContentsChanged += () =>
             {
-                if (ZephyrQueries.IsWellRead(player)) await ZephyrHooks.OnBecomeWellRead(player);
+                if (ZephyrQueries.IsWellRead(player)) ZephyrHooks.OnBecomeWellRead(player);
             };
     }
 }

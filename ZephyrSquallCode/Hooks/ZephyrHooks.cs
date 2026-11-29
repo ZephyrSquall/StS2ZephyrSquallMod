@@ -30,11 +30,11 @@ public class ZephyrHooks
             await model.OnAddHoned(card, amount, source);
     }
 
-    public static async Task OnBecomeWellRead(Player player)
+    public static void OnBecomeWellRead(Player player)
     {
         if (player.Creature.CombatState == null) throw new InvalidOperationException("player.Creature.CombatState is null");
         foreach (var model in player.Creature.CombatState.IterateHookListeners().OfType<IOnBecomeWellRead>())
-            await model.OnBecomeWellRead(player);
+            model.OnBecomeWellRead(player);
     }
 
     public static async Task OnOverflow(PlayerChoiceContext choiceContext, Player player, bool fromHandDraw)
