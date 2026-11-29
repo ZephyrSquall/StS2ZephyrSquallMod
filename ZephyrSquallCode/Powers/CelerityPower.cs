@@ -9,7 +9,7 @@ using ZephyrSquall.ZephyrSquallCode.Utilities;
 
 namespace ZephyrSquall.ZephyrSquallCode.Powers;
 
-public sealed class CelerityPower : ZephyrSquallPower, IOnAddHoned
+public sealed class CelerityPower : ZephyrSquallPower, IAfterAddedHoned
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
@@ -19,7 +19,7 @@ public sealed class CelerityPower : ZephyrSquallPower, IOnAddHoned
         ZephyrHoverTips.Honed(), HoverTipFactory.Static(StaticHoverTip.Block)
     ];
 
-    public async Task OnAddHoned(CardModel card, int honedAmount, AbstractModel source)
+    public async Task AfterAddedHoned(CardModel card, int honedAmount, AbstractModel source)
     {
         if (card.Owner == Owner.Player && card.Type == CardType.Skill)
         {

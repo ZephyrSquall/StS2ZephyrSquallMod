@@ -8,8 +8,8 @@ using ZephyrSquall.ZephyrSquallCode.Powers;
 
 namespace ZephyrSquall.ZephyrSquallCode.Patches;
 
-[HarmonyPatch(typeof(CardPileCmd), "DrawInternal", typeof(PlayerChoiceContext), typeof(decimal),
-    typeof(Player), typeof(bool))]
+[HarmonyPatch(typeof(CardPileCmd), "DrawInternal", typeof(PlayerChoiceContext), typeof(decimal), typeof(Player),
+    typeof(bool))]
 internal class SetUpOverflowHookPatch
 {
     [HarmonyPostfix]
@@ -22,10 +22,11 @@ internal class SetUpOverflowHookPatch
     private static async Task<IEnumerable<CardModel>> AsyncWrapper(Task<IEnumerable<CardModel>> originalTask,
         PlayerChoiceContext choiceContext, decimal count, Player player, bool fromHandDraw)
     {
-        var result = await originalTask;
+        IEnumerable<CardModel> result = await originalTask;
         await DecrementLaserFocus(player);
-        var timesOverflowed = count - result.Count();
-        for (var i = 0; i < timesOverflowed; i++) await ZephyrHooks.OnOverflow(choiceContext, player, fromHandDraw);
+        decimal timesOverflowed = count - result.Count();
+        for (int i = 0; i < timesOverflowed; i++)
+            await ZephyrHooks.AfterOverflowed(choiceContext, player, fromHandDraw);
         return result;
     }
 
@@ -35,7 +36,7 @@ internal class SetUpOverflowHookPatch
     // method at the end of the Draw method to decrement the power if needed.
     private static async Task DecrementLaserFocus(Player player)
     {
-        var laserFocusPower = player.Creature.GetPower<LaserFocusPower>();
+        LaserFocusPower? laserFocusPower = player.Creature.GetPower<LaserFocusPower>();
         if (laserFocusPower != null) await laserFocusPower.DecrementUnhandledSkips();
     }
 }

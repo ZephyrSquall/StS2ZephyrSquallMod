@@ -2,6 +2,7 @@ using HarmonyLib;
 using MegaCrit.Sts2.Core.Combat;
 using MegaCrit.Sts2.Core.Entities.Cards;
 using MegaCrit.Sts2.Core.Entities.Creatures;
+using MegaCrit.Sts2.Core.Entities.Players;
 using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Models;
 using ZephyrSquall.ZephyrSquallCode.Hooks;
@@ -26,17 +27,24 @@ internal class PlayStartPatch
     }
 }
 
-[HarmonyPatch(typeof(CombatManager), nameof(CombatManager.AfterCombatRoomLoaded))]
-internal class SetUpOnBecomeWellReadHookPatch
+[HarmonyPatch(typeof(CombatManager), "CheckForEmptyHand", typeof(CombatTurnState), typeof(PlayerChoiceContext),
+    typeof(Player))]
+internal class CheckForBecameWellReadPatch
 {
     [HarmonyPostfix]
-    private static void AddActionToHandContentsChangedPatch(CombatTurnState? ____turnState)
+    private static void CheckForEmptiedHandPostfix(ref Task __result, CombatManager __instance,
+        CombatTurnState turnState, PlayerChoiceContext choiceContext, Player player)
     {
-        if (____turnState == null) return;
-        foreach (var player in ____turnState.State.Players)
-            PileType.Hand.GetPile(player).ContentsChanged += () =>
-            {
-                if (ZephyrQueries.IsWellRead(player)) ZephyrHooks.OnBecomeWellRead(player);
-            };
+        __result = AsyncWrapper(__result, __instance, turnState, choiceContext, player);
+    }
+
+    private static async Task AsyncWrapper(Task originalTask, CombatManager combatManager, CombatTurnState turnState,
+        PlayerChoiceContext choiceContext, Player player)
+    {
+        if (turnState.IsInProgress && !combatManager.IsExecutingCardOrPotionEffect(player) &&
+            ZephyrQueries.IsWellRead(player))
+            await ZephyrHooks.AfterBecameWellRead(choiceContext, player);
+
+        await originalTask;
     }
 }

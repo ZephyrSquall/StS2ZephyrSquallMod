@@ -8,7 +8,7 @@ using ZephyrSquall.ZephyrSquallCode.Utilities;
 
 namespace ZephyrSquall.ZephyrSquallCode.Relics;
 
-public class ResearchPaper : ZephyrSquallRelic, IOnRecord
+public class ResearchPaper : ZephyrSquallRelic, IAfterRecorded
 {
     public override RelicRarity Rarity => RelicRarity.Rare;
 
@@ -17,7 +17,7 @@ public class ResearchPaper : ZephyrSquallRelic, IOnRecord
         IsMutable ? ZephyrHoverTips.Record(Owner) : ZephyrHoverTips.Record(), HoverTipFactory.FromCard<Book>()
     ];
 
-    public Task OnRecord(IEnumerable<CardModel> cards, AbstractModel source)
+    public Task AfterRecorded(IEnumerable<CardModel> cards, AbstractModel source)
     {
         var cardsUpgraded = 0;
         foreach (var card in cards)

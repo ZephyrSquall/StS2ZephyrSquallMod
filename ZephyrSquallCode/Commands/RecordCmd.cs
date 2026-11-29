@@ -44,7 +44,7 @@ public static class RecordCmd
         var selectedCards = (await CardSelectCmd.FromHand(choiceContext, player, prefs,
             ZephyrQueries.CanBeRecorded, source)).ToList();
         Book? book = await Book.CreateInHand(player, selectedCards, combatState);
-        await ZephyrHooks.OnRecord(selectedCards, source);
+        await ZephyrHooks.AfterRecorded(selectedCards, source);
         return book;
     }
 }

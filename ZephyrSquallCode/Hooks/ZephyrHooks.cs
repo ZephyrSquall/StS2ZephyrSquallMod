@@ -8,6 +8,37 @@ namespace ZephyrSquall.ZephyrSquallCode.Hooks;
 
 public class ZephyrHooks
 {
+    public static async Task AfterAddedHoned(CardModel card, int amount, AbstractModel source)
+    {
+        if (card.CombatState == null) throw new InvalidOperationException("card.CombatState is null");
+        foreach (var model in card.CombatState.IterateHookListeners().OfType<IAfterAddedHoned>())
+            await model.AfterAddedHoned(card, amount, source);
+    }
+    
+    public static async Task AfterBecameWellRead(PlayerChoiceContext choiceContext, Player player)
+    {
+        if (player.Creature.CombatState == null) throw new InvalidOperationException("player.Creature.CombatState is null");
+        foreach (var model in player.Creature.CombatState.IterateHookListeners().OfType<IAfterBecameWellRead>())
+            await model.AfterBecameWellRead(choiceContext, player);
+    }
+    
+    public static async Task AfterOverflowed(PlayerChoiceContext choiceContext, Player player, bool fromHandDraw)
+    {
+        if (player.Creature.CombatState == null) throw new InvalidOperationException("player.Creature.CombatState is null");
+        foreach (var model in player.Creature.CombatState.IterateHookListeners().OfType<IAfterOverflowed>())
+            await model.AfterOverflowed(choiceContext, player, fromHandDraw);
+    }
+
+    public static async Task AfterRecorded(List<CardModel> cards, AbstractModel source)
+    {
+        if (cards.Count > 0)
+        {
+            ICombatState combatState = cards[0].CombatState ?? throw new InvalidOperationException("cards[0].CombatState is null");
+            foreach (var model in combatState.IterateHookListeners().OfType<IAfterRecorded>())
+                await model.AfterRecorded(cards, source);
+        }
+    }
+    
     public static async Task AfterExtraTurnStart(ICombatState combatState)
     {
         foreach (var model in combatState.IterateHookListeners().OfType<IAfterExtraTurnStart>())
@@ -21,36 +52,5 @@ public class ZephyrHooks
         foreach (var model in combatState.IterateHookListeners().OfType<IModifyAttackHitCountMultiplicative>())
             hitCount = model.ModifyAttackHitCountMultiplicative(attackCommand, hitCount);
         return hitCount;
-    }
-
-    public static async Task OnAddHoned(CardModel card, int amount, AbstractModel source)
-    {
-        if (card.CombatState == null) throw new InvalidOperationException("card.CombatState is null");
-        foreach (var model in card.CombatState.IterateHookListeners().OfType<IOnAddHoned>())
-            await model.OnAddHoned(card, amount, source);
-    }
-
-    public static void OnBecomeWellRead(Player player)
-    {
-        if (player.Creature.CombatState == null) throw new InvalidOperationException("player.Creature.CombatState is null");
-        foreach (var model in player.Creature.CombatState.IterateHookListeners().OfType<IOnBecomeWellRead>())
-            model.OnBecomeWellRead(player);
-    }
-
-    public static async Task OnOverflow(PlayerChoiceContext choiceContext, Player player, bool fromHandDraw)
-    {
-        if (player.Creature.CombatState == null) throw new InvalidOperationException("player.Creature.CombatState is null");
-        foreach (var model in player.Creature.CombatState.IterateHookListeners().OfType<IOnOverflow>())
-            await model.OnOverflow(choiceContext, player, fromHandDraw);
-    }
-
-    public static async Task OnRecord(List<CardModel> cards, AbstractModel source)
-    {
-        if (cards.Count > 0)
-        {
-            ICombatState combatState = cards[0].CombatState ?? throw new InvalidOperationException("cards[0].CombatState is null");
-            foreach (var model in combatState.IterateHookListeners().OfType<IOnRecord>())
-                await model.OnRecord(cards, source);
-        }
     }
 }

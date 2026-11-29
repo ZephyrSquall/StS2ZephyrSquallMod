@@ -59,7 +59,7 @@ public class HonedCmd
         foreach (var card in cards)
         {
             CardModifierTracker.HonedAmount[card] += honedAmount;
-            await ZephyrHooks.OnAddHoned(card, honedAmount, source);
+            await ZephyrHooks.AfterAddedHoned(card, honedAmount, source);
         }
     }
 }

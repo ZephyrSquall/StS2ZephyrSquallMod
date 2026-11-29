@@ -11,7 +11,7 @@ using ZephyrSquall.ZephyrSquallCode.Utilities;
 
 namespace ZephyrSquall.ZephyrSquallCode.Powers;
 
-public sealed class OverthinkItPower : ZephyrSquallPower, IOnOverflow
+public sealed class OverthinkItPower : ZephyrSquallPower, IAfterOverflowed
 {
     public override PowerType Type => PowerType.Buff;
     public override PowerStackType StackType => PowerStackType.Counter;
@@ -21,7 +21,7 @@ public sealed class OverthinkItPower : ZephyrSquallPower, IOnOverflow
         ZephyrHoverTips.Overflow(), HoverTipFactory.Static(StaticHoverTip.Block)
     ];
 
-    public async Task OnOverflow(PlayerChoiceContext choiceContext, Player player, bool fromHandDraw)
+    public async Task AfterOverflowed(PlayerChoiceContext choiceContext, Player player, bool fromHandDraw)
     {
         if (player.Creature == Owner) await CreatureCmd.GainBlock(Owner, Amount, ValueProp.Unpowered, null);
     }
