@@ -94,7 +94,7 @@
   "ZEPHYRSQUALL-NEVERENDING_STORY.title": "Neverending Story",
   "ZEPHYRSQUALL-NEXUS.description": "Deal {Damage:diff()} damage for ALL your Nexus cards.{InCombat:\n(Hits {CalculatedHits:diff()} {CalculatedHits:plural:time|times})|}{CombatsRemaining:cond:>0?\nAfter {CombatsRemaining:inverseDiff} {CombatsRemaining:plural:combat|combats}, add a Nexus to your card rewards.|}",
   "ZEPHYRSQUALL-NEXUS.title": "Nexus",
-  "ZEPHYRSQUALL-OBSESSIVE_RESEARCH.description": "Add a [gold]Lost in Thought[/gold] into your [gold]Hand[/gold].\nGain {Energy:energyIcons()}.",
+  "ZEPHYRSQUALL-OBSESSIVE_RESEARCH.description": "Reduce your max [gold]Hand[/gold] size by {MaxHandSizeReductionPower:inverseDiff()}.\nGain {Energy:energyIcons()}.",
   "ZEPHYRSQUALL-OBSESSIVE_RESEARCH.title": "Obsessive Research",
   "ZEPHYRSQUALL-ONE_WITH_THE_WIND.description": "Whenever you gain [gold]Tailwind[/gold], gain an additional {OneWithTheWindPower:diff()} [gold]Tailwind[/gold].",
   "ZEPHYRSQUALL-ONE_WITH_THE_WIND.title": "One with the Wind",
