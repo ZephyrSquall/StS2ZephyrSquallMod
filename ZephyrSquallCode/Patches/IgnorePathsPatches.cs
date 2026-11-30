@@ -6,7 +6,6 @@ using MegaCrit.Sts2.Core.GameActions.Multiplayer;
 using MegaCrit.Sts2.Core.Hooks;
 using MegaCrit.Sts2.Core.Rooms;
 using MegaCrit.Sts2.Core.Runs;
-using ZephyrSquall.ZephyrSquallCode.Cards;
 using ZephyrSquall.ZephyrSquallCode.Powers;
 
 namespace ZephyrSquall.ZephyrSquallCode.Patches;
@@ -35,26 +34,18 @@ public class DecrementEyesInTheSkyAmountPatch
         if (EyesInTheSkyTracker.EyesInTheSkyAmount[runState] > 0 && runState.CurrentRoomCount == 1)
             EyesInTheSkyTracker.EyesInTheSkyAmount[runState]--;
 
-        // If this is a combat room, convert all of RunState's EyesInTheSkyAmount into the EyesInTheSky power, to help
-        // give the player more visibility of how many times they can ignore paths as the RunState's amount is invisible
-        // to the player. For multiplayer, ensure this only goes to one player to prevent multiplying the number of
-        // remaining rooms; prioritize picking a player with Eyes in the Sky in their deck.
+        // If this is a combat room, apply EyesInTheSky power equal to EyesInTheSkyAmount, to help give the player more
+        // visibility of how many times they can ignore paths as the RunState's amount is invisible to the player. For
+        // multiplayer, ensure this goes to the last player who gained the EyesInTheSky power.
         if (EyesInTheSkyTracker.EyesInTheSkyAmount[runState] > 0 && room is CombatRoom)
         {
-            Player? playerToReceiveEyesInTheSkyPower;
-            List<Player> playersWithEyesInTheSky =
-                runState.Players.Where(p => p.Deck.Cards.Any(c => c is EyesInTheSky)).ToList();
-            if (playersWithEyesInTheSky.Count > 0)
-                playerToReceiveEyesInTheSkyPower = runState.Rng.CombatTargets.NextItem(playersWithEyesInTheSky);
-            else
-                playerToReceiveEyesInTheSkyPower = runState.Rng.CombatTargets.NextItem(runState.Players);
-
-            if (playerToReceiveEyesInTheSkyPower == null)
-                throw new InvalidOperationException("playerToReceiveEyesInTheSkyPower is null");
+            Player playerToReceiveEyesInTheSkyPower =
+                runState.GetPlayer(EyesInTheSkyTracker.LastPlayerIdWhoGainedEyesInTheSky[runState]) ??
+                throw new InvalidOperationException(
+                    "EyesInTheSkyTracker.LastPlayerIdWhoGainedEyesInTheSky did not match any Player IDs");
             await PowerCmd.Apply<EyesInTheSkyPower>(new ThrowingPlayerChoiceContext(),
                 playerToReceiveEyesInTheSkyPower.Creature, EyesInTheSkyTracker.EyesInTheSkyAmount[runState], null,
                 null);
-            EyesInTheSkyTracker.EyesInTheSkyAmount[runState] = 0;
         }
 
         await originalTask;
@@ -65,4 +56,7 @@ public class EyesInTheSkyTracker
 {
     public static readonly SavedSpireField<IRunState, int> EyesInTheSkyAmount =
         new(() => 0, "ZephyrSquallEyesInTheSkyAmount");
+
+    public static readonly SavedSpireField<IRunState, ulong> LastPlayerIdWhoGainedEyesInTheSky =
+        new(() => 0, "ZephyrSquallLastPlayerIdWhoGainedEyesInTheSky");
 }
