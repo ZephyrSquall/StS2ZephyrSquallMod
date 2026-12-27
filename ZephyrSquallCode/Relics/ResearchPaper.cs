@@ -17,7 +17,7 @@ public class ResearchPaper : ZephyrSquallRelic, IAfterRecorded
         IsMutable ? ZephyrHoverTips.Record(Owner) : ZephyrHoverTips.Record(), HoverTipFactory.FromCard<Book>()
     ];
 
-    public Task AfterRecorded(IEnumerable<CardModel> cards, AbstractModel source)
+    public Task AfterRecorded(IEnumerable<CardModel> cards)
     {
         var cardsUpgraded = 0;
         foreach (var card in cards)

@@ -9,5 +9,5 @@ namespace ZephyrSquall.ZephyrSquallCode.Hooks;
 /// <param name="source">The abstract model that caused the cards to be Recorded.</param>
 public interface IAfterRecorded
 {
-    Task AfterRecorded(IEnumerable<CardModel> cards, AbstractModel source);
+    Task AfterRecorded(IEnumerable<CardModel> cards);
 }

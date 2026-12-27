@@ -16,6 +16,7 @@ using MegaCrit.Sts2.Core.Nodes;
 using MegaCrit.Sts2.Core.Nodes.Cards;
 using MegaCrit.Sts2.Core.ValueProps;
 using ZephyrSquall.ZephyrSquallCode.CardPiles;
+using ZephyrSquall.ZephyrSquallCode.Hooks;
 using ZephyrSquall.ZephyrSquallCode.Powers;
 using ZephyrSquall.ZephyrSquallCode.Utilities;
 
@@ -44,27 +45,29 @@ public class Book() : ZephyrSquallCard(1, CardType.Skill, CardRarity.Token, Targ
     public static async Task<Book?> CreateInHand(Player owner, IEnumerable<CardModel> recordedCards,
         ICombatState combatState)
     {
-        var book = combatState.CreateCard<Book>(owner);
-        book._needsToCloneRecordedCards = false;
-        book.RecordedCards = recordedCards.ToList();
-
+        List<CardModel> recordedCardsList = recordedCards.ToList();
         // If a Book with no Recorded cards would be created, don't create the Book.
-        if (book.RecordedCards.Count == 0) return null;
+        if (recordedCardsList.Count == 0) return null;
+        
+        Book book = combatState.CreateCard<Book>(owner);
+        book._needsToCloneRecordedCards = false;
+        book.RecordedCards = recordedCardsList;
 
         // Set the Record Pile's BookPosition to where the Book will end up after it is generated. This is tricky, as
         // for Recording to work properly, the Recorded cards must be moved to the Record Pile before the Book is added
-        // to combat (otherwise, if the player has a full hand when they're Recording (possible with Ink Bottle), the
-        // generated Book would go straight to the Discard Pile due to the hand having no room). But BookPosition must
-        // be known at the time the Recorded cards are moved for the tween to work properly. Thus, we must predict where
-        // in the Hand the Book will end up by calculating what the Hand size will be after the Book is added to it, and
-        // getting the coordinates of where the last card in a Hand that big would be.
-        var cardsInHandAfterRecord = PileType.Hand.GetPile(owner).Cards.Count - book.RecordedCards.Count + 1;
+        // to combat. Otherwise, if the player has a full hand when they're Recording (possible with Ink Bottle and
+        // Neverending Story), the generated Book would go straight to the Discard Pile due to the hand having no room.
+        // But BookPosition must be known at the time the Recorded cards are moved for the tween to work properly. Thus,
+        // we must predict where in the Hand the Book will end up by calculating what the Hand size will be after the
+        // Book is added to it, and getting the coordinates of where the last card in a Hand that big would be.
+        int recordedCardsFromHandCount = book.RecordedCards.Count(card => card.Pile?.Type == PileType.Hand);
+        int cardsInHandAfterRecord = PileType.Hand.GetPile(owner).Cards.Count - recordedCardsFromHandCount + 1;
         if (NGame.Instance == null) throw new InvalidOperationException("NGame.Instance is null");
         ((RecordPile)RecordPile.Record.GetPile(owner)).BookPosition =
             HandPosHelper.GetPosition(cardsInHandAfterRecord, cardsInHandAfterRecord - 1) +
             new Vector2(NGame.Instance.GetViewportRect().Size.X / 2, NGame.Instance.GetViewportRect().Size.Y);
 
-        await CardPileCmd.Add(recordedCards, RecordPile.Record);
+        await CardPileCmd.Add(book.RecordedCards, RecordPile.Record);
         await CardPileCmd.AddGeneratedCardToCombat(book, PileType.Hand, owner);
 
         book.UpdateCardTitles();
@@ -72,6 +75,8 @@ public class Book() : ZephyrSquallCard(1, CardType.Skill, CardRarity.Token, Targ
         // Update the card's damage and visuals if the player already has the Paper Cut power.
         book.DynamicVars.Damage.BaseValue = book.Owner.Creature.GetPowerAmount<PaperCutPower>();
         book.ResetFrame();
+        
+        await ZephyrHooks.AfterRecorded(book.RecordedCards);
 
         return book;
     }

@@ -29,13 +29,13 @@ public class ZephyrHooks
             await model.AfterOverflowed(choiceContext, player, fromHandDraw);
     }
 
-    public static async Task AfterRecorded(List<CardModel> cards, AbstractModel source)
+    public static async Task AfterRecorded(List<CardModel> cards)
     {
         if (cards.Count > 0)
         {
             ICombatState combatState = cards[0].CombatState ?? throw new InvalidOperationException("cards[0].CombatState is null");
             foreach (var model in combatState.IterateHookListeners().OfType<IAfterRecorded>())
-                await model.AfterRecorded(cards, source);
+                await model.AfterRecorded(cards);
         }
     }
     
