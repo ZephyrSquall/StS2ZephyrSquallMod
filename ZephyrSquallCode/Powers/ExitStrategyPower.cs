@@ -21,7 +21,7 @@ public sealed class ExitStrategyPower : ZephyrSquallPower
     protected override IEnumerable<DynamicVar> CanonicalVars => [new("RemainingHpLoss", 99999)];
 
     public override decimal ModifyHpLostAfterOsty(Creature target, decimal amount, ValueProp props, Creature? dealer,
-        CardModel? cardSource)
+        CardModel? cardSource, DamagePreviewTiming timing)
     {
         return target == Owner ? Math.Min(amount, DynamicVars["RemainingHpLoss"].BaseValue) : amount;
     }
