@@ -53,4 +53,13 @@ public class ZephyrHooks
             hitCount = model.ModifyAttackHitCountMultiplicative(attackCommand, hitCount);
         return hitCount;
     }
+    
+    public static int ModifyHoned(CardModel card, int originalHoned)
+    {
+        if (card.CombatState == null) throw new InvalidOperationException("card.CombatState is null");
+        int honed = originalHoned;
+        foreach (var model in card.CombatState.IterateHookListeners().OfType<IModifyHoned>())
+            honed = model.ModifyHoned(card, honed);
+        return honed;
+    }
 }
